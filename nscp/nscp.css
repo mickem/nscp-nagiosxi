@@ -1,0 +1,143 @@
+.nscp-tab { max-width: 1100px; }
+.nscp-url { font-weight: normal; opacity: .6; margin-left: .5em; font-size: .9em; }
+.nscp-section { margin: 1em 0 1.5em; }
+.nscp-head { display: flex; align-items: center; gap: .6em; margin-bottom: .4em; }
+.nscp-head h5 { margin: 0 auto 0 0; font-weight: bold; }
+.nscp-path { width: 22em; display: inline-block; }
+.nscp-table { margin-bottom: .3em; }
+.nscp-table td { vertical-align: top !important; }
+.nscp-muted { opacity: .65; }
+.nscp-error { color: #c0392b; }
+.nscp-nowrap { white-space: nowrap; }
+.nscp-pill { border-radius: 3px; padding: 1px 6px; font-size: .85em; }
+.nscp-on { background: #2e8540; color: #fff; }
+.nscp-off { background: #999; color: #fff; }
+.nscp-result { margin-top: .6em; }
+.nscp-result pre { margin: .2em 0; white-space: pre-wrap; }
+.nscp-st { font-weight: bold; }
+.nscp-st-ok .nscp-st { color: #2e8540; }
+.nscp-st-warning .nscp-st { color: #d68910; }
+.nscp-st-critical .nscp-st { color: #c0392b; }
+.nscp-st-unknown .nscp-st { color: #7d3c98; }
+.nscp-icon { font-size: 20px; vertical-align: middle; }
+.nscp-add .nscp-icon { font-size: 18px; vertical-align: -4px; }
+.nscp-group { margin-bottom: .8em; }
+.nscp-group-title { font-weight: bold; text-transform: uppercase; font-size: .8em; letter-spacing: .04em; opacity: .7; border-bottom: 1px solid rgba(128,128,128,.3); padding-bottom: .2em; margin-bottom: .3em; }
+.nscp-mod { display: flex; align-items: flex-start; gap: .6em; padding: .35em .4em; border-radius: 4px; }
+.nscp-mod:hover { background: rgba(128,128,128,.08); }
+.nscp-mod > .nscp-icon { margin-top: 2px; opacity: .8; }
+.nscp-mod-main { flex: 1; min-width: 0; }
+.nscp-mod-desc { opacity: .8; font-size: .92em; }
+.nscp-mod-sug { background: rgba(214,137,16,.07); border-left: 3px solid #d68910; }
+.nscp-sug-why { margin-top: .15em; color: #b9770e; }
+.nscp-sug-why .nscp-icon { font-size: 16px; vertical-align: -3px; }
+.nscp-badges { margin-left: .5em; }
+.nscp-badge { display: inline-block; font-size: .75em; border-radius: 3px; padding: 0 5px; margin-right: .3em; background: rgba(128,128,128,.25); vertical-align: 1px; }
+.nscp-badge-sug { background: #d68910; color: #fff; }
+.nscp-badge-sug-on { background: none; color: #2e8540; border: 1px solid #2e8540; cursor: help; }
+.nscp-badge-warn { background: #c0392b; color: #fff; }
+.nscp-tick { border: 0; background: none; padding: 0; line-height: 1; cursor: pointer; }
+.nscp-tick .material-symbols-outlined { font-size: 26px; }
+.nscp-tick-on { color: #2e8540; }
+.nscp-tick-off { color: #888; }
+.nscp-tick-loaded, .nscp-tick-enabled { color: #d68910; }
+.nscp-tick:disabled { cursor: default; }
+.nscp-busy { opacity: .4; }
+.nscp-hint { margin-top: .4em; font-size: .9em; }
+.nscp-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 10000; display: flex; align-items: center; justify-content: center; }
+/* The dialog takes the XI theme's colours: Neptune (dark and light) and Modern set these on
+   :root, the shadcn-style names (popover for floating panels). Older themes set none and get
+   the white they are drawn in. */
+.nscp-modal { background: var(--popover, var(--card, var(--background, #fff))); color: var(--popover-foreground, var(--foreground, #222));
+  border: 1px solid var(--border, transparent); border-radius: var(--radius, 6px);
+  width: min(760px, 92vw); max-height: 85vh; display: flex; flex-direction: column; gap: .6em; padding: 1em 1.2em; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
+.nscp-modal h4 { color: inherit; }
+.nscp-modal input[type=search] { background: var(--input, var(--background, #fff)); color: inherit; border-color: var(--border, #ccc); }
+.nscp-modal input[type=search]::placeholder { color: var(--muted-foreground, #888); }
+.nscp-modal .nscp-group-title { border-bottom-color: var(--border, rgba(128,128,128,.3)); }
+.nscp-modal-head { display: flex; align-items: center; }
+.nscp-modal-head h4 { margin: 0; flex: 1; }
+.nscp-modal-x { border: 0; background: none; cursor: pointer; color: inherit; }
+.nscp-modal-list { overflow-y: auto; flex: 1; min-height: 8em; }
+.nscp-notice { display: flex; align-items: flex-start; gap: .3em; background: rgba(214,137,16,.12); border: 1px solid #d68910; border-radius: 4px; padding: .4em .6em; margin-bottom: .5em; }
+.nscp-notice > .nscp-icon { color: #d68910; }
+.nscp-notice-text { flex: 1; }
+.nscp-config-note { margin-top: .3em; padding: .3em .5em; border-left: 3px solid var(--primary, #4D89f9); background: rgba(77,137,249,.08); }
+.nscp-config-note .nscp-icon { font-size: 16px; vertical-align: -3px; color: var(--primary, #4D89f9); }
+.nscp-log { border-top: 1px solid var(--border, rgba(128,128,128,.3)); }
+.nscp-log-row { border-bottom: 1px solid var(--border, rgba(128,128,128,.3)); }
+.nscp-log-head { display: flex; align-items: baseline; gap: .7em; padding: .3em .3em; min-width: 0; }
+.nscp-log-long > .nscp-log-head { cursor: pointer; }
+.nscp-log-long > .nscp-log-head:hover { background: rgba(128,128,128,.08); }
+.nscp-log-chev { font-size: 18px; width: 18px; flex: none; align-self: center; opacity: .7; }
+.nscp-log-date { white-space: nowrap; flex: none; font-variant-numeric: tabular-nums; }
+.nscp-log-level { flex: none; width: 4.5em; }
+.nscp-log-short { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nscp-log-src { flex: none; opacity: .6; white-space: nowrap; }
+.nscp-log-full { padding: .2em .5em .6em 2.4em; }
+.nscp-log-full pre { white-space: pre-wrap; word-break: break-word; margin: 0 0 .3em; background: rgba(128,128,128,.08); color: inherit; border: 0; padding: .5em .7em; font-size: .92em; }
+.nscp-log-error .nscp-log-level, .nscp-log-critical .nscp-log-level, .nscp-log-error .nscp-log-short, .nscp-log-critical .nscp-log-short { color: #e05545; }
+.nscp-log-warning .nscp-log-level, .nscp-log-warning .nscp-log-short { color: #d68910; }
+.nscp-log-open .nscp-log-short { opacity: .6; }
+.nscp-log-full[hidden] { display: none !important; }
+.nscp-q-search { max-width: 30em; margin-bottom: .5em; }
+.nscp-chips { display: flex; flex-wrap: wrap; gap: .35em; }
+.nscp-chips:not(.nscp-q-tags) { margin-bottom: .7em; }
+.nscp-chip { display: inline-flex; align-items: center; gap: .15em; border: 1px solid var(--border, rgba(128,128,128,.4)); background: none; color: inherit; border-radius: 999px; padding: .1em .65em .1em .45em; font-size: .9em; cursor: pointer; line-height: 1.6; }
+.nscp-chip .nscp-icon { font-size: 16px; }
+.nscp-chip:hover { background: rgba(128,128,128,.12); }
+.nscp-chip-on { background: var(--primary, #4D89f9); border-color: var(--primary, #4D89f9); color: var(--primary-foreground, #fff); }
+.nscp-chip-on:hover { background: var(--primary, #4D89f9); opacity: .9; }
+.nscp-chip-n { opacity: .65; font-size: .85em; margin-left: .2em; }
+.nscp-chip-sm { font-size: .78em; padding: 0 .5em 0 .35em; }
+.nscp-chip-sm .nscp-icon { font-size: 14px; }
+.nscp-linkbtn { border: 0; background: none; color: var(--primary, #4D89f9); cursor: pointer; padding: 0 .3em; }
+.nscp-q-row { border-bottom: 1px solid var(--border, rgba(128,128,128,.25)); }
+.nscp-q-head { display: flex; align-items: center; gap: .6em; padding: .35em .3em; cursor: pointer; }
+.nscp-q-head:hover { background: rgba(128,128,128,.08); }
+.nscp-q-icon { opacity: .85; }
+.nscp-q-main { flex: 1; min-width: 0; }
+.nscp-q-plugin { margin-left: .6em; opacity: .55; font-size: .85em; }
+.nscp-q-desc { opacity: .75; font-size: .92em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nscp-q-tags { flex: none; justify-content: flex-end; max-width: 40%; }
+.nscp-q-open > .nscp-q-head { background: rgba(128,128,128,.1); }
+.nscp-q-open .nscp-q-desc { white-space: normal; }
+.nscp-q-panel { padding: .5em .5em .8em 2.6em; }
+.nscp-q-panel[hidden] { display: none !important; }
+.nscp-q-run { display: flex; gap: .5em; align-items: flex-start; max-width: 60em; }
+.nscp-q-run textarea { flex: 1; background: var(--input, inherit); color: inherit; border-color: var(--border, #ccc); font-family: monospace; }
+.nscp-q-run .btn .material-symbols-outlined { font-size: 18px; vertical-align: -4px; }
+.nscp-q-opts { margin-top: .7em; max-width: 60em; }
+.nscp-q-opts-title { font-weight: bold; font-size: .9em; margin-bottom: .3em; }
+.nscp-opt-row { display: flex; gap: .7em; align-items: baseline; padding: .1em 0; }
+.nscp-opt { border: 1px solid var(--border, rgba(128,128,128,.4)); background: none; color: inherit; border-radius: 4px; padding: 0 .4em; cursor: pointer; white-space: nowrap; flex: none; max-width: 50%; overflow: hidden; text-overflow: ellipsis; }
+.nscp-opt:hover:not(:disabled) { border-color: var(--primary, #4D89f9); }
+.nscp-opt:disabled { cursor: default; }
+.nscp-opt code { background: none; color: inherit; padding: 0; }
+.nscp-opt-desc { opacity: .75; font-size: .9em; }
+.nscp-subtabs { display: flex; flex-wrap: wrap; gap: .2em; border-bottom: 1px solid var(--border, rgba(128,128,128,.35)); margin: .3em 0 .8em; }
+.nscp-subtab { display: inline-flex; align-items: center; gap: .15em; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; opacity: .75; padding: .45em .8em .4em; margin-bottom: -1px; cursor: pointer; }
+.nscp-subtab .nscp-icon { font-size: 18px; }
+.nscp-subtab:hover { opacity: 1; background: rgba(128,128,128,.08); }
+.nscp-subtab-on { opacity: 1; border-bottom-color: var(--primary, #4D89f9); font-weight: bold; }
+.nscp-subtab:focus-visible { outline: 2px solid var(--primary, #4D89f9); outline-offset: -2px; }
+.nscp-subtab-badge { margin-left: .35em; border-radius: 999px; padding: 0 .45em; font-size: .75em; font-weight: bold; line-height: 1.5; background: rgba(128,128,128,.35); }
+.nscp-subtab-badge[hidden] { display: none; }
+.nscp-subtab-badge.nscp-badge-sug { background: #d68910; color: #fff; }
+.nscp-subtab-badge.nscp-badge-warn { background: #c0392b; color: #fff; }
+.nscp-pane[hidden] { display: none !important; }
+.nscp-glance { display: flex; align-items: center; gap: .2em; width: 100%; max-width: 60em; text-align: left; border: 1px solid var(--border, rgba(128,128,128,.35)); border-left-width: 3px; background: none; color: inherit; border-radius: 4px; padding: .45em .7em; margin-bottom: .45em; cursor: pointer; }
+.nscp-glance:hover { background: rgba(128,128,128,.08); }
+.nscp-glance > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nscp-glance-ok { border-left-color: #2e8540; } .nscp-glance-ok .nscp-icon { color: #2e8540; }
+.nscp-glance-sug { border-left-color: #d68910; } .nscp-glance-sug .nscp-icon { color: #d68910; }
+.nscp-glance-err { border-left-color: #c0392b; } .nscp-glance-err .nscp-icon { color: #e05545; }
+.nscp-more { margin-top: 1em; border: 1px dashed var(--border, rgba(128,128,128,.5)); border-radius: 6px; padding: .6em .8em; max-width: 60em; }
+.nscp-more-title { margin-bottom: .4em; }
+.nscp-more-title .nscp-icon { color: var(--primary, #4D89f9); }
+.nscp-more-row { display: flex; align-items: center; gap: .6em; padding: .25em 0; }
+.nscp-more-row > .nscp-icon { opacity: .8; }
+.nscp-more-main { flex: 1; min-width: 0; }
+.nscp-more-main .nscp-badge { margin-left: .5em; }
+.nscp-more-browse { margin-top: .4em; }
+.nscp-more-browse .material-symbols-outlined { font-size: 18px; vertical-align: -4px; }
