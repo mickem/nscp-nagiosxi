@@ -1,0 +1,98 @@
+# Every push to main and every pull request: lint, and build the component zip as a
+# workflow artifact. A tag v<version> also publishes it as a GitHub release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: PHP ${{ matrix.php }} syntax
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Nagios XI runs on the distribution's PHP, so check old and new.
+        php: ['7.4', '8.1', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v7
+      - name: php -l
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -w /src "php:${{ matrix.php }}-cli" \
+            sh -c 'for f in nscp/*.php; do php -l "$f" || exit 1; done'
+
+  build:
+    name: Build zip
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check JavaScript and build script
+        run: |
+          node --check nscp/nscp.js
+          shellcheck build.sh
+
+      - name: Build
+        run: |
+          zip=$(./build.sh)
+          unzip -t "$zip"
+          cp examples/nscp-component.ini dist/
+          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+
+      - name: Check the tag and extract release notes
+        if: github.ref_type == 'tag'
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          if [ ! -f "dist/nscp-$version.zip" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match NSCP_COMPONENT_VERSION in nscp/nscp-lib.php"
+            exit 1
+          fi
+          awk -v h="## $version" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no section '## $version'"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nscp-component
+          path: dist/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: github.ref_type == 'tag'
+        with:
+          name: release-notes
+          path: notes.md
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: nscp-component
+          path: dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
