@@ -25,7 +25,8 @@ header('Cache-Control: no-store');
 function nscp_out($ok, $status, $data = null, $error = '', $http = 200)
 {
     http_response_code($http);
-    echo json_encode(array('ok' => $ok, 'status' => $status, 'data' => $data, 'error' => $error));
+    // Text from an agent may not be valid UTF-8: replace what is not, or nothing is sent.
+    echo json_encode(array('ok' => $ok, 'status' => $status, 'data' => $data, 'error' => $error), JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 
@@ -60,7 +61,8 @@ if (!$cfg['loaded'] || $cfg['password'] === '') {
     nscp_out(false, 0, null, 'Missing ' . NSCP_COMPONENT_CONFIG, 500);
 }
 
-$name_re = '/^[A-Za-z0-9_.\-]{1,128}$/';
+// Not only dots: curl resolves "." and ".." in a path, which would name another call.
+$name_re = '/^(?!\.+$)[A-Za-z0-9_.\-]{1,128}$/D';
 
 switch ($op) {
     case 'info':
@@ -102,13 +104,22 @@ switch ($op) {
         break;
 
     case 'logs':
-        // The log is oldest first: ask once for the count, then for its last page.
+        // The log is oldest first: ask once for the count, then for its last page,
+        // and the one before when the last is not full.
         $per = 50;
         list($s, $d, $h, $e) = nscp_component_request($base, 'GET', '/api/v1/logs', 'per_page=2&page=1');
         if ($s === 200) {
             $count = (int) grab_array_var($h, 'x-pagination-count', '0');
             $page = max(1, (int) ceil($count / $per));
             list($s, $d, $h, $e) = nscp_component_request($base, 'GET', '/api/v1/logs', 'per_page=' . $per . '&page=' . $page);
+            if ($s === 200 && is_array($d) && $page > 1 && count($d) < $per) {
+                list($s, $before, $h, $e) = nscp_component_request($base, 'GET', '/api/v1/logs', 'per_page=' . $per . '&page=' . ($page - 1));
+                if ($s === 200 && is_array($before)) {
+                    $d = array_slice(array_merge($before, $d), -$per);
+                } else {
+                    $d = $before;   // the error, reported below
+                }
+            }
             if ($s === 200 && is_array($d)) {
                 $d = array('count' => $count, 'entries' => array_reverse($d));
             }
@@ -119,7 +130,7 @@ switch ($op) {
         // A settings path such as /settings/external scripts/alias. The agent masks keys
         // it registers as sensitive.
         $path = grab_request_var('path', '/');
-        if (!preg_match('#^/[A-Za-z0-9 _.\-/]{0,255}$#', $path) || strpos($path, '..') !== false) {
+        if (!preg_match('#^/[A-Za-z0-9 _.\-/]{0,255}$#D', $path) || strpos($path, '..') !== false) {
             nscp_out(false, 0, null, 'invalid settings path', 400);
         }
         // NSClient++ 0.30.1 does not percent-decode the request path, so a section with
@@ -149,6 +160,9 @@ switch ($op) {
             nscp_out(false, 0, null, 'invalid module name', 400);
         }
         $on = grab_request_var('state', '') === 'on';
+        if (!$on && strcasecmp($module, 'WEBServer') === 0) {
+            nscp_out(false, 0, null, _('WEBServer serves the REST API this tab uses, so it can only be unloaded on the agent itself'), 400);
+        }
         $m = '/api/v1/modules/' . rawurlencode($module) . '/commands/';
         $steps = $on ? array('load', 'enable', 'save') : array('unload', 'disable', 'save');
         $done = array();

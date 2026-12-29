@@ -315,11 +315,14 @@
             loaded: 'Loaded but not enabled: gone after a restart. Click to enable it too.',
             enabled: 'Enabled but not loaded: did it fail to load? Click to load it.',
             off: 'Not loaded. Click to load and enable.' }[st];
+        // Unloading it would cut this tab off from the agent; api.php refuses it too.
+        var keep = st === 'on' && /^webserver$/i.test(m.name);
+        if (keep) { title = 'Loaded and enabled. This tab reaches the agent through it, so it can only be unloaded on the agent itself.'; }
         var b = el('button', { type: 'button', 'class': 'nscp-tick nscp-tick-' + st, title: title, 'aria-pressed': st === 'on' ? 'true' : 'false',
             'aria-label': (st === 'on' ? 'Disable ' : 'Enable ') + m.name },
             [el('span', { 'class': 'material-symbols-outlined', 'aria-hidden': 'true',
                 text: st === 'on' ? 'check_box' : (st === 'off' ? 'check_box_outline_blank' : 'indeterminate_check_box') })]);
-        if (admin) { b.addEventListener('click', function () { toggle(m, st !== 'on', b); }); }
+        if (admin && !keep) { b.addEventListener('click', function () { toggle(m, st !== 'on', b); }); }
         else { b.disabled = true; }
         return b;
     }

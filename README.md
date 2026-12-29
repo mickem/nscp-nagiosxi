@@ -8,6 +8,7 @@ sets a host up once; this tab stays there for the life of the host:
   configuration reload.
 - **Modules:** loaded modules grouped as in the NSClient++ web UI. Modules the agent suggests for
   this machine are marked. A tick loads, enables and saves a module. *Add module* lists all of them.
+  `WEBServer` cannot be unloaded here, since the tab reaches the agent through it.
 - **Queries:** every check the agent offers, with search, tag filters and each check's options. You
   can run a check, and the tab offers modules that would add more checks.
 - **Settings:** the agent's settings, read-only, with secrets masked by the agent.
@@ -30,13 +31,16 @@ XI server needs to reach the agents.
 
 ## Install
 
-1. Build the zip with `./build.sh`, or download it from a release.
+1. Download `nscp-<version>.zip` from the
+   [latest release](https://github.com/mickem/nscp-nagiosxi/releases/latest). Don't unpack it, and
+   don't use GitHub's *Source code* archives: XI cannot install those.
 2. In Nagios XI: **Admin → Manage Components → Browse → Upload & Install**, and pick `nscp-<version>.zip`.
 3. Write the agents' login to `/usr/local/nagiosxi/etc/nscp-component.ini` on the XI server. Start
-   from [`examples/nscp-component.ini`](examples/nscp-component.ini):
+   from the example, which is also in the release:
 
    ```sh
-   sudo install -o root -g apache -m 0640 examples/nscp-component.ini /usr/local/nagiosxi/etc/nscp-component.ini
+   curl -fLO https://github.com/mickem/nscp-nagiosxi/releases/latest/download/nscp-component.ini
+   sudo install -o root -g apache -m 0640 nscp-component.ini /usr/local/nagiosxi/etc/nscp-component.ini
    sudo vi /usr/local/nagiosxi/etc/nscp-component.ini
    ```
 
@@ -46,7 +50,8 @@ XI server needs to reach the agents.
    *Custom Variables*, or in a config file as in [`examples/host.cfg`](examples/host.cfg). Apply the
    configuration.
 
-The tab then shows on those hosts. Hosts without `_NSCP_WEB_URL` look as before.
+The tab then shows on those hosts. Hosts without `_NSCP_WEB_URL`, or with one that is not an
+`https://` address, look as before.
 
 ## Set up the agent
 
@@ -111,8 +116,17 @@ Its text is shown wherever modules are changed.
 ./build.sh                 # lints the PHP (if php is installed) and the JS, writes dist/nscp-<version>.zip
 ```
 
-Bump `NSCP_COMPONENT_VERSION` in `nscp/nscp-lib.php` for every release. XI shows it, and the browser
-uses it to reload the script and stylesheet. Record each release in [`CHANGELOG.md`](CHANGELOG.md).
+GitHub Actions ([`build.yml`](.github/workflows/build.yml)) checks and builds every pull request and
+every push to `main`. To try such a build, download the `nscp-component` artifact from the workflow run
+(this needs a GitHub login) and unpack it once: the `nscp-<version>.zip` inside is the file to upload to XI.
+
+To release:
+
+1. Bump `NSCP_COMPONENT_VERSION` in `nscp/nscp-lib.php`. XI shows it, and the browser uses it to reload
+   the script and stylesheet.
+2. Add a `## <version>` section to [`CHANGELOG.md`](CHANGELOG.md). It becomes the release notes.
+3. Once that is on `main`, tag it: `git tag v<version> && git push origin v<version>`. The workflow
+   publishes the release, and fails if the tag, the version and the changelog disagree.
 
 During development, copy `nscp/` over `/usr/local/nagiosxi/html/includes/components/nscp/` on a test
 XI (owner `nagios:nagios`) instead of uploading a zip each time.

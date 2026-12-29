@@ -15,16 +15,45 @@ if (!function_exists('nscp_component_config')) {
     // by the web server only: root:apache (or root:www-data) 0640.
     define('NSCP_COMPONENT_CONFIG', '/usr/local/nagiosxi/etc/nscp-component.ini');
 
-    // user, password, verify_tls (0/1), timeout (seconds).
+    // The settings file as name => value, or false when it cannot be read. Not
+    // parse_ini_file: that cuts an unquoted password at a ";" without a word. The
+    // password is everything after the "=", or what is between the quotes around it.
+    function nscp_component_read_ini($file)
+    {
+        $lines = @file($file, FILE_IGNORE_NEW_LINES);
+        if ($lines === false) {
+            return false;
+        }
+        $out = array();
+        foreach ($lines as $line) {
+            if (!preg_match('/^\s*([A-Za-z_]+)\s*=\s*(.*?)\s*$/', $line, $m)) {
+                continue;   // a comment, a [section] or an empty line
+            }
+            $name = strtolower($m[1]);
+            $value = $m[2];
+            if (preg_match('/^(["\'])(.*)\1(\s*;.*)?$/', $value, $q)) {
+                $value = $q[2];
+            } elseif ($name !== 'password') {
+                $value = trim(preg_replace('/;.*$/', '', $value));
+            }
+            $out[$name] = $value;
+        }
+        return $out;
+    }
+
+    // user, password, verify_tls (0/1, or no/yes, off/on, false/true), timeout (seconds).
     function nscp_component_config()
     {
         static $cfg = null;
         if ($cfg === null) {
-            $read = @parse_ini_file(NSCP_COMPONENT_CONFIG, false, INI_SCANNER_RAW);
+            $read = nscp_component_read_ini(NSCP_COMPONENT_CONFIG);
+            // A value that is neither yes nor no counts as yes: a typo must not turn the
+            // certificate check off.
+            $verify = filter_var(grab_array_var($read ?: array(), 'verify_tls', '0'), FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
             $cfg = array(
                 'user'       => grab_array_var($read ?: array(), 'user', 'admin'),
                 'password'   => grab_array_var($read ?: array(), 'password', ''),
-                'verify_tls' => grab_array_var($read ?: array(), 'verify_tls', '0') == '1',
+                'verify_tls' => $verify !== false,
                 'timeout'    => (int) grab_array_var($read ?: array(), 'timeout', '15'),
                 'loaded'     => $read !== false,
             );
@@ -51,11 +80,11 @@ if (!function_exists('nscp_component_config')) {
     }
 
     // The host's _NSCP_WEB_URL, or "" when it has none or it is not a plain
-    // scheme://host[:port] address.
+    // https://host[:port] address. Not http: every request carries the agents' login.
     function nscp_component_web_url($hostname)
     {
         $url = rtrim(nscp_component_host_var($hostname, 'NSCP_WEB_URL'), '/');
-        return preg_match('#^https?://[A-Za-z0-9.\-]+(:[0-9]{1,5})?$#', $url) ? $url : '';
+        return preg_match('#^https://[A-Za-z0-9.\-]+(:[0-9]{1,5})?$#Di', $url) ? $url : '';
     }
 
     // The host's _NSCP_CONFIG_NOTE: whoever manages the agent's configuration says
@@ -88,7 +117,7 @@ if (!function_exists('nscp_component_config')) {
             // it is opt-in (verify_tls = 1, with the CA in the system trust store).
             CURLOPT_SSL_VERIFYPEER => $cfg['verify_tls'],
             CURLOPT_SSL_VERIFYHOST => $cfg['verify_tls'] ? 2 : 0,
-            CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS | CURLPROTO_HTTP,
+            CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_HTTPHEADER     => array('Accept: application/json', 'Content-Type: application/json'),
             CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$headers) {
@@ -109,7 +138,7 @@ if (!function_exists('nscp_component_config')) {
         curl_close($ch);
         $data = null;
         if ($raw !== false && $raw !== '') {
-            $data = json_decode($raw, true);
+            $data = json_decode($raw, true, 512, JSON_INVALID_UTF8_SUBSTITUTE);
             if ($data === null && json_last_error() !== JSON_ERROR_NONE) {
                 $data = $raw;
             }
